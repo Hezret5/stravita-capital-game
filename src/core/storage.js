@@ -1,7 +1,7 @@
 // Сохранение прогресса и внутренней статистики KPI в LocalStorage.
 // Внешние БД и серверы не используются (требование ТЗ).
 
-const SAVE_KEY = 'stravita-save-v1';
+const SAVE_KEY = 'stravita-save-v2';
 const STATS_KEY = 'stravita-stats-v1';
 
 export function saveGame(state) {

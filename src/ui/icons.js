@@ -29,7 +29,15 @@ export const ICONS = {
   arrowDown: base('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'),
   shieldPlus: base('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6"/><path d="M9 11h6"/>'),
   award: base('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>'),
-  crown: base('<path d="M2 8l4 4 6-8 6 8 4-4v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/>')
+  crown: base('<path d="M2 8l4 4 6-8 6 8 4-4v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/>'),
+  arrowRight: base('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),
+  calendar: base('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),
+  check: base('<path d="M20 6 9 17l-5-5"/>'),
+  lock: base('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  sparkles: base('<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>'),
+  clock: base('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+  x: base('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+  info: base('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>')
 };
 
 export function icon(name) {

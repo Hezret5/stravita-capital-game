@@ -1,26 +1,20 @@
-// Игровой движок: состояние, сложный процент, механика щита, индекс устойчивости
+// Игровой движок: состояние, применение эффектов, механика щита, индекс устойчивости.
+// Капитал меняется только на суммы из выбранных вариантов — без скрытых ежегодных начислений.
 
 import { ECONOMY } from '../data/config.js';
 import { EVENTS } from '../data/events.js';
 import { MYTHS } from '../data/myths.js';
 
-const BASE_INCOME = 900; // свободный доход в год, BYN
-
 export function initialState() {
   return {
     age: ECONOMY.ageStart,
     capital: ECONOMY.startCapital,
-    pot: 0,            // накопления ДНПС
-    shield: 0,         // уровень страхового щита 0..3
+    shield: 0,         // уровень страхового щита 0..2
     literacy: 0,
-    dnpsMonthly: 0,    // ежемесячный взнос ДНПС
-    incomeBonus: 0,    // прибавка к годовому доходу (повышение)
-    debtAnnual: 0,     // обязательный платёж по кредиту в год
-    debtYears: 0,      // сколько лет осталось платить
     stocks: 0,         // вложение в акции (1 — есть портфель)
     cardIndex: 0,      // индекс текущей карточки таймлайна
     mythResults: {},   // id мифа -> 1 (верно) | 0 (неверно)
-    history: [{ age: ECONOMY.ageStart, capital: ECONOMY.startCapital, pot: 0 }],
+    history: [{ age: ECONOMY.ageStart, capital: ECONOMY.startCapital }],
     startedAt: Date.now()
   };
 }
@@ -38,30 +32,9 @@ export function buildTimeline() {
   return cards.sort((a, b) => a.age - b.age);
 }
 
-// Сложный процент: проводим state через годы от текущего возраста до toAge
+// Течение времени: меняется только возраст, капитал не трогаем
 export function advanceYears(state, toAge) {
-  const years = [];
-  for (let year = state.age; year < toAge; year++) {
-    let income = BASE_INCOME + state.incomeBonus;
-    if (state.debtYears > 0) {
-      income -= state.debtAnnual;
-      state.debtYears -= 1;
-    }
-    if (income > 0) state.capital += income;
-
-    // Взносы ДНПС: пополнение pot + возврат налогового вычета в капитал
-    if (state.dnpsMonthly > 0) {
-      const yearly = state.dnpsMonthly * 12;
-      state.pot += yearly;
-      state.capital += Math.round(yearly * ECONOMY.taxBack);
-      state.pot = Math.round(state.pot * (1 + ECONOMY.pensionGrowth));
-    }
-    state.capital = Math.round(state.capital * (1 + ECONOMY.capitalGrowth));
-    years.push(year + 1);
-  }
   state.age = toAge;
-  state.history.push({ age: state.age, capital: state.capital, pot: state.pot });
-  return years;
 }
 
 // Применение эффектов выбранного варианта. Возвращает дельты для показа в UI
@@ -70,23 +43,7 @@ export function applyEffects(state, effects = {}) {
 
   if (effects.capital) {
     state.capital += effects.capital;
-    deltas.capital = effects.capital;
-  }
-  if (effects.pot) {
-    state.pot += effects.pot;
-    deltas.pot = effects.pot;
-  }
-  if (typeof effects.dnpsMonthly === 'number' && effects.dnpsMonthly !== state.dnpsMonthly) {
-    deltas.dnpsMonthly = effects.dnpsMonthly - state.dnpsMonthly;
-    state.dnpsMonthly = effects.dnpsMonthly;
-  }
-  if (effects.income) {
-    state.incomeBonus += effects.income;
-    deltas.income = effects.income;
-  }
-  if (effects.debtAnnual) {
-    state.debtAnnual = effects.debtAnnual;
-    state.debtYears = effects.debtYears || 1;
+    deltas.capital = (deltas.capital || 0) + effects.capital;
   }
   if (effects.stocks) {
     state.stocks += effects.stocks;
@@ -114,30 +71,22 @@ export function applyEffects(state, effects = {}) {
     deltas.dmg = -hit;
     deltas.absorbed = absorbed;
   }
-  state.capital = Math.max(0, Math.round(state.capital));
-  state.pot = Math.max(0, Math.round(state.pot));
+  state.capital = Math.round(state.capital);
   return deltas;
 }
 
-// Пенсия в месяц: «безопасная ставка изъятия» из накоплений ДНПС
-export function pensionMonthly(state) {
-  return Math.round((state.pot * ECONOMY.pensionFactor) / 12);
-}
-
 // Индекс финансовой устойчивости 0..100:
-// капитал (с ДНПС) до 40 очков, пенсия до 25, щит до 20, грамотность до 15
+// капитал до 55 очков, защита до 25, грамотность до 20
 export function computeIndex(state) {
-  const total = state.capital + state.pot;
-  const capScore = 40 * Math.min(1, total / ECONOMY.indexCapitalMax);
-  const penScore = 25 * Math.min(1, pensionMonthly(state) / ECONOMY.indexPensionMax);
-  const shieldScore = 20 * (state.shield / ECONOMY.maxShield);
-  const litScore = 15 * (state.literacy / ECONOMY.literacyMax);
-  return Math.round(capScore + penScore + shieldScore + litScore);
+  const capScore = ECONOMY.indexCapitalPoints * Math.min(1, Math.max(0, state.capital) / ECONOMY.indexCapitalMax);
+  const shieldScore = ECONOMY.indexShieldPoints * (state.shield / ECONOMY.maxShield);
+  const litScore = ECONOMY.indexLiteracyPoints * (state.literacy / ECONOMY.literacyMax);
+  return Math.round(capScore + shieldScore + litScore);
 }
 
 // Краткое описание результата для «Поделиться»
 export function shareText(state, index, title, place) {
-  return `«Стравита: Капитал жизни»: мой индекс финансовой устойчивости — ${index}/100 («${title.name}»), ${place}-е место из 100. Капитал к 65 годам: ${formatMoney(state.capital + state.pot)} BYN. Проверьте себя!`;
+  return `«Стравита: Капитал жизни»: мой индекс финансовой устойчивости — ${index}/100 («${title.name}»), ${place}-е место из 100. Капитал к 65 годам: ${formatMoney(state.capital)} BYN. Проверьте себя!`;
 }
 
 export function formatMoney(n) {
