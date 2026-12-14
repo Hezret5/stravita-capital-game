@@ -5,3 +5,8 @@ dist/
 shots/
 *.pdf
 __pycache__/
+android/build/
+android/app/src/main/assets/www/
+android/keystore/
+*.apk
+*.idsig

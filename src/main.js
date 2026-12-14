@@ -727,6 +727,10 @@ function wireFinal(idx, title, place) {
     shareBtn.addEventListener('click', async () => {
       const text = shareText(state, idx, title, place);
       try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.share === 'function') {
+          window.AndroidBridge.share(text);
+          return;
+        }
         if (navigator.share) {
           await navigator.share({ title: 'Стравита: Капитал жизни', text });
           return;

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_green">#009639</color>
+    <color name="brand_blue">#002F6C</color>
+    <color name="brand_bg">#001733</color>
+    <color name="ic_launcher_background">#009639</color>
+</resources>

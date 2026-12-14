@@ -23,6 +23,7 @@
 ## Играть онлайн
 
 - Игра: <https://hezret5.github.io/stravita-capital-game/>
+- APK для Android: <https://hezret5.github.io/stravita-capital-game/stravita-capital-game.apk>
 - Архив проекта (ZIP): <https://hezret5.github.io/stravita-capital-game/stravita-capital-game.zip>
 
 ## Запуск на компьютере
@@ -47,6 +48,31 @@ npm run preview  # предпросмотр собранной версии
    - **iPhone (Safari)**: кнопка «Поделиться» → «На экран “Домой”»;
    - **Android (Chrome)**: меню (три точки) → «Добавить на главный экран».
 4. Прогресс сохраняется в самом телефоне — при следующем открытии игра продолжится с того же места.
+
+## Приложение для Android (APK)
+
+- Скачайте APK: <https://hezret5.github.io/stravita-capital-game/stravita-capital-game.apk> (около 0,9 МБ)
+- Или возьмите файл `stravita-capital-game.apk` из корня проекта и перекиньте на телефон.
+- Откройте файл на телефоне; если система спросит — разрешите установку из этого источника
+  («Установка неизвестных приложений»), затем нажмите «Установить».
+- Требования: Android 7.0 (API 24) и выше. Название на экране — «Капитал жизни».
+- Приложение полностью автономно: игра упакована внутрь и работает без интернета,
+  разрешение `INTERNET` не запрашивается. Прогресс хранится только на устройстве.
+- Внешние ссылки на продукты «Стравиты» открываются в системном браузере,
+  кнопка «Поделиться результатом» вызывает системное меню «Поделиться».
+
+Сборка APK из исходников (без Gradle, нужны Android SDK build-tools 34, платформа
+`android-34` и JDK 11; путь к JDK можно задать переменной `STRAVITA_JDK`):
+
+```bash
+npm run build
+python android/build_apk.py
+```
+
+Скрипт копирует `dist/` в `android/app/src/main/assets/www`, компилирует ресурсы и Java-код,
+упаковывает `classes.dex`, выравнивает и подписывает `stravita-capital-game.apk`.
+Если ключа `android/keystore/stravita-release.keystore` ещё нет, он создаётся автоматически
+(для публикации в магазин замените его на собственный ключ).
 
 ### Встраивание в сайт или приложение (iframe)
 
@@ -83,4 +109,9 @@ src/
   assets/cards/    — 18 иллюстраций карточек (WebP)
   styles.css       — стили и анимации в фирменном стиле «Стравиты»
 dist/              — готовая сборка для публикации
+android/           — исходники Android-приложения (WebView-обёртка) и скрипт сборки APK
+  app/src/main/AndroidManifest.xml          — манифест (без разрешения INTERNET)
+  app/src/main/java/.../MainActivity.java   — локальный WebView, офлайн-ассеты, «Поделиться»
+  app/src/main/res/                         — иконки, тема, строки
+  build_apk.py                              — сборка и подпись APK без Gradle
 ```
